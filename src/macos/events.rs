@@ -687,6 +687,7 @@ pub(super) fn running_application_instances() -> Vec<AppInstanceId> {
                     && seen_pids.insert(window.pid)
                     && let Some(application) =
                         NSRunningApplication::runningApplicationWithProcessIdentifier(window.pid)
+                    && application.activationPolicy() != NSApplicationActivationPolicy::Prohibited
                     && !is_own_application(&application)
                 {
                     instances.push(app_instance_with_pid(&application, window.pid));

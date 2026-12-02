@@ -197,15 +197,21 @@ impl<B: WorkspaceBackend> WorkspaceRuntime<B> {
                 target
             );
             let outcome = self.backend.set_position(&window, target);
-            if matches!(outcome, macos::ApplyOutcome::Applied) {
-                self.unmovable_stale.succeeded(id);
-            } else {
-                log_event!(
-                    "stale parked recovery incomplete for {:?}: {:?}",
-                    window,
-                    outcome
-                );
-                self.unmovable_stale.failed(id, frame, now);
+            match outcome {
+                macos::ApplyOutcome::Applied => {
+                    self.unmovable_stale.succeeded(id);
+                }
+                macos::ApplyOutcome::Gone => {
+                    self.unmovable_stale.ignored.insert(id, frame);
+                }
+                _ => {
+                    log_event!(
+                        "stale parked recovery incomplete for {:?}: {:?}",
+                        window,
+                        outcome
+                    );
+                    self.unmovable_stale.failed(id, frame, now);
+                }
             }
         }
     }

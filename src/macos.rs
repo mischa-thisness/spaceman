@@ -532,6 +532,7 @@ fn observe_application(
         || pid == std::process::id() as i32
         || is_own_application(application)
         || application.isHidden()
+        || application.activationPolicy() == NSApplicationActivationPolicy::Prohibited
     {
         return None;
     }
